@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dino Super MCP — Gateway de Microserviços</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-red { background: var(--red-bg); color: #fca5a5; }
+    .tabs {
+      display: flex; gap: 8px; margin: 24px 0 20px; border-bottom: 1px solid var(--border);
+      padding-bottom: 12px; flex-wrap: wrap;
+    }
+    .tab {
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;
+    }
+    .tab.active { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    h2 { margin: 0 0 6px; font-size: 18px; }
+    h3 { margin: 0 0 8px; font-size: 15px; }
+    p.muted { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-weight: 600;
+      font-size: 13px; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { background: var(--red-bg); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    input, textarea {
+      width: 100%; background: #0f172a; border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); padding: 9px 12px; font-size: 13px;
+      font-family: inherit;
+    }
+    input[type="checkbox"] { width: auto; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .space-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .item {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-bottom: 12px;
+    }
+    .tag {
+      display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px;
+      background: var(--surface-2); color: #cbd5e1; margin-right: 6px; margin-top: 4px;
+    }
+    .hint-box {
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #bfdbfe; margin-top: 10px;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
+    }
+    code { padding: 2px 6px; font-size: 12px; }
+    pre { padding: 12px; font-size: 12px; overflow-x: auto; color: #cbd5e1; white-space: pre-wrap; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
+      border: 1px solid var(--accent); padding: 10px 16px; border-radius: 10px;
+      font-size: 13px; display: none; z-index: 50;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 400px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div id="authModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2>Dino Super MCP</h2>
+      <p class="muted">Informe a <code>DASHBOARD_PASSWORD</code> para gerenciar os microserviços e acessar os dashboards internos.</p>
+      <form id="authForm">
+        <label>Senha do Dashboard</label>
+        <input id="authPasswordInput" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        <p id="authError" style="color: var(--red); font-size: 12px; margin: 8px 0 0; display: none;"></p>
+        <div class="row" style="margin-top: 14px;">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <span>Dino Super MCP</span>
+        <span class="pill pill-green">Gateway · Microserviços</span>
+      </div>
+      <div class="row">
+        <span id="statusBadge" class="pill pill-amber">Carregando...</span>
+        <button id="btnLogout" class="btn btn-sm" style="display:none;">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom: 48px;">
+    <div class="tabs">
+      <button class="tab active" data-tab="services">Microserviços MCP</button>
+      <button class="tab" data-tab="mcp">Conectar na IA (MCP)</button>
+      <button class="tab" data-tab="audit">Audit Log Global</button>
+    </div>
+
+    <!-- TAB 1: MICROSERVICES -->
+    <section id="tab-services" class="section active">
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="space-between" style="margin-bottom: 12px;">
+            <div>
+              <h2>Microserviços Registrados</h2>
+              <p class="muted" style="margin-bottom: 0;">Todos os serviços ativos são agregados em <code>/mcp</code> e isolados em <code>/mcp/&lt;id&gt;</code>.</p>
+            </div>
+            <button id="btnRefreshServices" class="btn btn-sm">Recarregar Manifestos</button>
+          </div>
+          <div id="servicesList"></div>
+        </div>
+
+        <div class="card">
+          <h2 id="svcFormTitle">Adicionar Microserviço</h2>
+          <p class="muted">Registre qualquer serviço compatível com o <strong>Dino Service Contract v1</strong> (<code>/internal/manifest</code> + <code>/internal/tools/:toolName</code>).</p>
+          <form id="serviceForm">
+            <input type="hidden" id="svcEditingId" />
+            <label>ID do Serviço (slug usado em /mcp/&lt;id&gt; e prefixo &lt;id&gt;__tool)</label>
+            <input id="svcId" placeholder="ex: crossmail, calendar, finance" required />
+            <label>Nome amigável</label>
+            <input id="svcName" placeholder="ex: CrossMail (Multi-IMAP & Gmail)" required />
+            <label>URL Base Interna (rede Docker dino-net ou localhost)</label>
+            <input id="svcBaseUrl" placeholder="http://crossmail-mcp:3000" required />
+            <label>X-Internal-Token (opcional — armazenado criptografado AES-256-GCM)</label>
+            <input id="svcInternalToken" type="password" autocomplete="new-password" placeholder="Token interno compartilhado" />
+            <label>Descrição</label>
+            <textarea id="svcDescription" rows="2" placeholder="Descrição curta do microserviço..."></textarea>
+            <label class="row" style="margin-top: 10px; cursor: pointer;">
+              <input id="svcHasDashboard" type="checkbox" checked />
+              <span>Expor Dashboard interno via proxy autenticado em <code>/apps/&lt;id&gt;/</code></span>
+            </label>
+            <div class="row" style="margin-top: 12px;">
+              <button type="button" id="btnTestService" class="btn btn-sm">Testar Manifesto</button>
+              <span id="svcTestStatus" style="font-size: 12px; color: var(--muted);"></span>
+            </div>
+            <div class="row" style="margin-top: 16px;">
+              <button type="submit" class="btn btn-primary">Salvar Microserviço</button>
+              <button type="button" id="btnResetSvcForm" class="btn">Limpar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MCP CONNECTION -->
+    <section id="tab-mcp" class="section">
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Endpoint Super MCP</h2>
+          <p class="muted">1 único ponto de entrada via Tailscale para todos os seus microserviços MCP.</p>
+          <label>URL Super MCP (todos os microserviços ativos)</label>
+          <div class="row">
+            <input id="mcpUrlInput" readonly />
+            <button id="btnCopyMcpUrl" class="btn btn-primary">Copiar URL</button>
+          </div>
+          <div id="oauthRestrictedBox" class="hint-box" style="display:none;">
+            <strong>OAuth 2.1 Restrito Ativo (Client ID + Client Secret)</strong><br />
+            Registro dinâmico (<code>/oauth/register</code>) bloqueado. Client ID:<br />
+            <code id="oauthClientIdValue" style="display:inline-block; margin-top: 6px;"></code>
+          </div>
+          <h3 style="margin-top: 18px;">Claude Code / Cursor (Bearer Token)</h3>
+          <pre id="cliSnippet"></pre>
+        </div>
+
+        <div class="card">
+          <div class="space-between">
+            <div>
+              <h2>API Tokens & Kill Switch</h2>
+              <p class="muted">Tokens Bearer para CLI ou revogação global em 1 clique.</p>
+            </div>
+            <button id="btnKillSwitch" class="btn btn-danger">Kill Switch</button>
+          </div>
+          <form id="tokenForm" class="row" style="margin-bottom: 14px;">
+            <input id="tokenLabel" placeholder="Nome do token (ex: Cursor MacBook)" style="flex:1;" />
+            <button type="submit" class="btn btn-primary">Gerar Token</button>
+          </form>
+          <div id="newTokenBox" style="display:none; margin-bottom: 14px;">
+            <p class="muted" style="color: var(--green); margin-bottom: 6px;">Copie agora — não será exibido novamente:</p>
+            <pre id="newTokenValue"></pre>
+          </div>
+          <div id="tokensList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDIT LOG -->
+    <section id="tab-audit" class="section">
+      <div class="card">
+        <div class="space-between" style="margin-bottom: 10px;">
+          <div>
+            <h2>Audit Log Global</h2>
+            <p class="muted" style="margin-bottom:0;">Registro centralizado de todas as chamadas MCP roteadas para os microserviços.</p>
+          </div>
+          <button id="btnRefreshAudit" class="btn btn-sm">Atualizar</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Data/Hora</th>
+              <th>Serviço</th>
+              <th>Tool</th>
+              <th>Status</th>
+              <th>Latência</th>
+              <th>Resumo</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = { status: null, services: [] };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+
+    function openAuthModal(errMsg = "") {
+      document.getElementById("authModal").classList.add("open");
+      const errEl = document.getElementById("authError");
+      if (errMsg) {
+        errEl.textContent = errMsg;
+        errEl.style.display = "block";
+      } else {
+        errEl.style.display = "none";
+      }
+      document.getElementById("authPasswordInput").focus();
+    }
+
+    function closeAuthModal() {
+      document.getElementById("authModal").classList.remove("open");
+      document.getElementById("authPasswordInput").value = "";
+      document.getElementById("authError").style.display = "none";
+    }
+
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+        ...options,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        openAuthModal();
+        throw new Error(data.error || "Autenticação necessária");
+      }
+      if (!res.ok) throw new Error(data.error || "Erro na requisição");
+      return data;
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("authPasswordInput").value;
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (!res.ok) {
+        openAuthModal("Senha incorreta.");
+        return;
+      }
+      closeAuthModal();
+      await bootstrap();
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      document.getElementById("btnLogout").style.display = "none";
+      openAuthModal();
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+        if (btn.dataset.tab === "audit") loadAuditLogs();
+        if (btn.dataset.tab === "mcp") loadTokens();
+      });
+    });
+
+    async function loadStatus() {
+      const data = await api("/api/status");
+      state.status = data;
+      const badge = document.getElementById("statusBadge");
+      badge.textContent = `${data.enabledServicesCount}/${data.servicesCount} serviços ativos`;
+      badge.className = `pill ${data.enabledServicesCount > 0 ? "pill-green" : "pill-amber"}`;
+      document.getElementById("btnLogout").style.display = data.dashboardPasswordEnabled ? "inline-flex" : "none";
+
+      document.getElementById("mcpUrlInput").value = data.mcpEndpoint;
+      const restrictedBox = document.getElementById("oauthRestrictedBox");
+      if (data.oauthRestricted && data.oauthClientId) {
+        document.getElementById("oauthClientIdValue").textContent = data.oauthClientId;
+        restrictedBox.style.display = "block";
+      } else {
+        restrictedBox.style.display = "none";
+      }
+
+      document.getElementById("cliSnippet").textContent = JSON.stringify({
+        mcpServers: {
+          dino: {
+            url: data.mcpEndpoint,
+            headers: { Authorization: "Bearer <SEU_API_TOKEN>" }
+          }
+        }
+      }, null, 2);
+    }
+
+    async function loadServices(refresh = false) {
+      const data = await api(`/api/services${refresh ? "?refresh=1" : ""}`);
+      state.services = data.services || [];
+      const container = document.getElementById("servicesList");
+      if (state.services.length === 0) {
+        container.innerHTML = `<p class="muted">Nenhum microserviço registrado ainda. Adicione o <code>crossmail</code> ao lado (<code>http://crossmail-mcp:3000</code>).</p>`;
+        return;
+      }
+      container.innerHTML = state.services.map((s) => `
+        <div class="item">
+          <div class="space-between">
+            <div>
+              <strong>${escapeHtml(s.name)}</strong>
+              <span style="color:var(--muted); font-size:12px;"> · <code>${escapeHtml(s.id)}</code></span>
+            </div>
+            <div class="row">
+              <span class="pill ${s.healthy ? "pill-green" : "pill-red"}">${s.healthy ? "Online" : "Offline"}</span>
+              <span class="pill ${s.enabled ? "pill-green" : "pill-amber"}">${s.enabled ? "Ativo" : "Pausado"}</span>
+              ${s.hasDashboard ? `<a class="btn btn-sm btn-primary" href="/apps/${encodeURIComponent(s.id)}/" target="_blank">Dashboard</a>` : ""}
+              <button class="btn btn-sm" onclick="editService('${escapeHtml(s.id)}')">Editar</button>
+              <button class="btn btn-sm" onclick="toggleService('${escapeHtml(s.id)}', ${!s.enabled})">${s.enabled ? "Pausar" : "Ativar"}</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteService('${escapeHtml(s.id)}')">Remover</button>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;">
+            Interno: <code>${escapeHtml(s.baseUrl)}</code> · MCP isolado: <code>${escapeHtml(s.endpoint)}</code>
+          </div>
+          ${s.error ? `<div style="font-size:12px; color:var(--red); margin-top:6px;">Erro: ${escapeHtml(s.error)}</div>` : ""}
+          ${s.manifest?.tools?.length ? `
+            <div style="margin-top:6px;">
+              ${s.manifest.tools.map((t) => `<span class="tag">${escapeHtml(s.id)}__${escapeHtml(t.name)}</span>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `).join("");
+    }
+
+    window.editService = (id) => {
+      const s = state.services.find((x) => x.id === id);
+      if (!s) return;
+      document.getElementById("svcFormTitle").textContent = `Editando ${s.id}`;
+      document.getElementById("svcEditingId").value = s.id;
+      document.getElementById("svcId").value = s.id;
+      document.getElementById("svcId").disabled = true;
+      document.getElementById("svcName").value = s.name;
+      document.getElementById("svcBaseUrl").value = s.baseUrl;
+      document.getElementById("svcDescription").value = s.description;
+      document.getElementById("svcHasDashboard").checked = Boolean(s.hasDashboard);
+      document.getElementById("svcInternalToken").value = "";
+      document.getElementById("svcInternalToken").placeholder = s.hasInternalToken
+        ? "Deixe em branco para manter o token atual"
+        : "Token interno opcional";
+      document.getElementById("svcTestStatus").textContent = "";
+    };
+
+    window.toggleService = async (id, enabled) => {
+      await api(`/api/services/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ enabled }),
+      });
+      showToast(enabled ? `Serviço '${id}' ativado.` : `Serviço '${id}' pausado.`);
+      await loadServices();
+      await loadStatus();
+    };
+
+    window.deleteService = async (id) => {
+      if (!confirm(`Remover microserviço '${id}' do gateway?`)) return;
+      await api(`/api/services/${encodeURIComponent(id)}`, { method: "DELETE" });
+      showToast("Microserviço removido.");
+      await loadServices();
+      await loadStatus();
+    };
+
+    function resetServiceForm() {
+      document.getElementById("svcFormTitle").textContent = "Adicionar Microserviço";
+      document.getElementById("serviceForm").reset();
+      document.getElementById("svcEditingId").value = "";
+      document.getElementById("svcId").disabled = false;
+      document.getElementById("svcHasDashboard").checked = true;
+      document.getElementById("svcInternalToken").placeholder = "Token interno compartilhado";
+      document.getElementById("svcTestStatus").textContent = "";
+    }
+
+    document.getElementById("btnResetSvcForm").addEventListener("click", resetServiceForm);
+    document.getElementById("btnRefreshServices").addEventListener("click", () => loadServices(true));
+
+    document.getElementById("btnTestService").addEventListener("click", async () => {
+      const statusEl = document.getElementById("svcTestStatus");
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = "Consultando /internal/manifest...";
+      try {
+        const res = await api("/api/services/test", {
+          method: "POST",
+          body: JSON.stringify({
+            serviceId: document.getElementById("svcEditingId").value || undefined,
+            baseUrl: document.getElementById("svcBaseUrl").value,
+            internalToken: document.getElementById("svcInternalToken").value || undefined,
+          }),
+        });
+        statusEl.style.color = "var(--green)";
+        statusEl.textContent = `✓ Manifesto OK (${res.manifest.tools.length} tools: ${res.manifest.tools.map((t) => t.name).join(", ")})`;
+        if (!document.getElementById("svcId").value && res.manifest.id) {
+          document.getElementById("svcId").value = res.manifest.id;
+        }
+        if (!document.getElementById("svcName").value && res.manifest.name) {
+          document.getElementById("svcName").value = res.manifest.name;
+        }
+        if (!document.getElementById("svcDescription").value && res.manifest.description) {
+          document.getElementById("svcDescription").value = res.manifest.description;
+        }
+      } catch (err) {
+        statusEl.style.color = "var(--red)";
+        statusEl.textContent = `✗ ${err.message}`;
+      }
+    });
+
+    document.getElementById("serviceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const editingId = document.getElementById("svcEditingId").value;
+      const tokenVal = document.getElementById("svcInternalToken").value;
+      const payload = {
+        name: document.getElementById("svcName").value,
+        baseUrl: document.getElementById("svcBaseUrl").value,
+        description: document.getElementById("svcDescription").value,
+        hasDashboard: document.getElementById("svcHasDashboard").checked,
+        ...(tokenVal ? { internalToken: tokenVal } : {}),
+      };
+      try {
+        if (editingId) {
+          await api(`/api/services/${encodeURIComponent(editingId)}`, {
+            method: "PATCH",
+            body: JSON.stringify(payload),
+          });
+          showToast("Microserviço atualizado!");
+        } else {
+          payload.id = document.getElementById("svcId").value;
+          await api("/api/services", { method: "POST", body: JSON.stringify(payload) });
+          showToast("Microserviço registrado!");
+        }
+        resetServiceForm();
+        await loadServices(true);
+        await loadStatus();
+      } catch (err) {
+        showToast(err.message);
+      }
+    });
+
+    document.getElementById("btnCopyMcpUrl").addEventListener("click", () => {
+      navigator.clipboard.writeText(document.getElementById("mcpUrlInput").value);
+      showToast("URL Super MCP copiada!");
+    });
+
+    async function loadTokens() {
+      const data = await api("/api/tokens");
+      const list = document.getElementById("tokensList");
+      if (data.tokens.length === 0) {
+        list.innerHTML = `<p class="muted">Nenhum API token criado.</p>`;
+        return;
+      }
+      list.innerHTML = data.tokens.map((t) => `
+        <div class="item space-between">
+          <div>
+            <strong>${escapeHtml(t.label)}</strong>
+            <div style="font-size:12px; color:var(--muted);"><code>${escapeHtml(t.tokenPrefix)}...</code> · Último uso: ${t.lastUsedAt ? new Date(t.lastUsedAt).toLocaleString() : "nunca"}</div>
+          </div>
+          <button class="btn btn-sm btn-danger" onclick="deleteToken('${t.id}')">Revogar</button>
+        </div>
+      `).join("");
+    }
+
+    window.deleteToken = async (id) => {
+      await api(`/api/tokens/${id}`, { method: "DELETE" });
+      showToast("Token revogado.");
+      await loadTokens();
+    };
+
+    document.getElementById("tokenForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const label = document.getElementById("tokenLabel").value || "Dino MCP Token";
+      const data = await api("/api/tokens", { method: "POST", body: JSON.stringify({ label }) });
+      document.getElementById("newTokenValue").textContent = data.token;
+      document.getElementById("newTokenBox").style.display = "block";
+      document.getElementById("tokenLabel").value = "";
+      await loadTokens();
+    });
+
+    document.getElementById("btnKillSwitch").addEventListener("click", async () => {
+      if (!confirm("Revogar TODOS os tokens OAuth e API ativos?")) return;
+      const res = await api("/api/sessions/revoke-all", { method: "POST" });
+      showToast(`Revogados: ${res.revokedApiTokens} API + ${res.revokedOAuthTokens} OAuth.`);
+      await loadTokens();
+    });
+
+    async function loadAuditLogs() {
+      const data = await api("/api/audit-logs");
+      document.getElementById("auditBody").innerHTML = (data.logs || []).map((l) => `
+        <tr>
+          <td>${new Date(l.createdAt).toLocaleString()}</td>
+          <td><code>${escapeHtml(l.serviceId)}</code></td>
+          <td><code>${escapeHtml(l.toolName)}</code></td>
+          <td><span class="pill ${l.status === "ok" ? "pill-green" : "pill-red"}">${escapeHtml(l.status)}</span></td>
+          <td>${l.latencyMs}ms</td>
+          <td>${escapeHtml(l.summary)}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">Nenhum evento registrado ainda.</td></tr>`;
+    }
+
+    document.getElementById("btnRefreshAudit").addEventListener("click", loadAuditLogs);
+
+    async function bootstrap() {
+      await loadStatus();
+      await loadServices();
+    }
+
+    bootstrap().catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "name": "dino-mcp",
+  "version": "0.1.0",
+  "description": "Super MCP Gateway — single Tailscale entry point aggregating microservice MCPs over internal REST (OAuth 2.1 restricted + Dashboard + Reverse Proxy).",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "tsc --watch & node --watch dist/index.js",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/tests/*.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

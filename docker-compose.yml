@@ -1,0 +1,28 @@
+services:
+  dino-mcp:
+    build: .
+    container_name: dino-mcp
+    restart: unless-stopped
+    # Bind to localhost only; expose via reverse proxy or Tailscale Serve/Funnel
+    ports:
+      - "127.0.0.1:${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      PORT: "3000"
+      DATABASE_PATH: /app/data/dino.db
+    volumes:
+      - ./data:/app/data
+    networks:
+      - dino-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  dino-net:
+    name: dino-net
+    driver: bridge
